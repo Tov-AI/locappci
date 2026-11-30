@@ -1,4 +1,7 @@
 import type {
+  Listing,
+  MyPublication,
+  ListingSummary,
   Service,
   ServiceSummary,
   Account,
@@ -21,7 +24,7 @@ import { onlineManager } from '@tanstack/react-query';
 
 import { ApiError, networkError } from '@/api/errors';
 import { getSessionToken } from '@/api/token';
-import { categories, cities, products, serviceCategories, services, shops } from '@/api/mock/data';
+import { categories, cities, listings, products, serviceCategories, services, shops } from '@/api/mock/data';
 import { today } from '@/utils/dates';
 import { normalizePhone, PHONE_HELP } from '@/utils/phone';
 
@@ -104,6 +107,41 @@ function filterProducts(q: ProductQuery): ProductSummary[] {
   return list;
 }
 
+const myPublications: MyPublication[] = [];
+function mockPublish(universe: MyPublication['universe'], title: string, key: string, paid: boolean): MyPublication {
+  if (!getSessionToken()) throw new ApiError('unauthorized', 'Connectez-vous pour publier.');
+  const known = myPublications.find((p) => p.id === key);
+  if (known) return known;
+  const n = 7000 + myPublications.length;
+  const p: MyPublication = {
+    id: key,
+    universe,
+    title,
+    status: paid ? 'awaiting_payment' : 'pending',
+    createdAt: new Date().toISOString(),
+    payment: paid
+      ? { orderId: String(n), number: `LOC-${n}`, total: 500, paymentMethod: 'wave', transferTo: { number: '2250700000000', name: 'LOCAPPCI' }, reference: null }
+      : null,
+  };
+  myPublications.unshift(p);
+  return p;
+}
+
+const serviceRequestsByKey = new Map<string, { id: string; reference: string; category: string }>();
+
+const toListingSummary = (l: Listing): ListingSummary => ({
+  id: l.id,
+  universe: l.universe,
+  name: l.name,
+  coverUrl: l.coverUrl,
+  categoryId: l.categoryId,
+  cityId: l.cityId,
+  place: l.place,
+  badge: l.badge,
+  subtitle: l.subtitle,
+  priceText: l.priceText,
+});
+
 const toServiceSummary = (s: Service): ServiceSummary => ({
   id: s.id,
   name: s.name,
@@ -136,6 +174,71 @@ export const mockApi: LocappciApi = {
         total: all.length,
         hasMore: start + pageSize < all.length,
       };
+    }),
+
+  listListingCategories: (universe) =>
+    respond(() => {
+      const counts = new Map<string, { id: string; name: string; count: number }>();
+      listings
+        .filter((l) => l.universe === universe && l.categoryId)
+        .forEach((l) => {
+          const c = counts.get(l.categoryId!) ?? { id: l.categoryId!, name: l.categories[0] ?? l.categoryId!, count: 0 };
+          c.count += 1;
+          counts.set(c.id, c);
+        });
+      return [...counts.values()];
+    }),
+
+  listListings: (query) =>
+    respond(() => {
+      const term = query.search ? normalise(query.search.trim()) : '';
+      let all = listings
+        .filter((l) => l.universe === query.universe)
+        .filter((l) => !query.categoryId || l.categoryId === query.categoryId)
+        .filter((l) => !term || normalise(`${l.name} ${l.description}`).includes(term));
+      if (query.cityId) all = [...all].sort((a, b) => Number(b.cityId === query.cityId) - Number(a.cityId === query.cityId));
+      const page = query.page ?? 1;
+      const pageSize = query.pageSize ?? 20;
+      const start = (page - 1) * pageSize;
+      return { items: all.slice(start, start + pageSize).map(toListingSummary), page, pageSize, total: all.length, hasMore: start + pageSize < all.length };
+    }),
+
+  getListing: (id) =>
+    respond(() => {
+      const l = listings.find((x) => x.id === id);
+      if (!l) throw new ApiError('not_found', "Cette annonce n'est plus disponible.");
+      return l;
+    }),
+
+  publishProperty: (p) => respond(() => mockPublish('immobilier', p.title, p.idempotencyKey, false)),
+  publishEvent: (p) => respond(() => mockPublish('annonces', p.title, p.idempotencyKey, false)),
+  publishJob: (p) => respond(() => mockPublish('emploi', p.title, p.idempotencyKey, true)),
+  getJobRights: () => respond(() => ({ recruiter: false, credits: 0, price: 500, transferAvailable: true })),
+  submitPublicationReference: (orderId, reference) =>
+    respond(() => {
+      const p = myPublications.find((x) => x.payment?.orderId === orderId);
+      if (!p || !p.payment) throw new ApiError('not_found', 'Paiement introuvable.');
+      p.payment.reference = reference;
+      p.status = 'payment_check';
+      return p;
+    }),
+  listMyPublications: () => respond(() => [...myPublications]),
+
+  sendServiceRequest: (req) =>
+    respond(() => {
+      if (!getSessionToken()) throw new ApiError('unauthorized', 'Connectez-vous pour envoyer votre demande aux prestataires.');
+      const done = serviceRequestsByKey.get(req.idempotencyKey);
+      if (done) return done;
+      if (req.title.trim().length < 3) throw new ApiError('validation', 'Indiquez en quelques mots le service recherché.');
+      if (req.description.trim().length < 10) throw new ApiError('validation', 'Décrivez votre besoin en quelques phrases (lieu, délai, détails).');
+      const n = 900 + serviceRequestsByKey.size;
+      const receipt = {
+        id: String(n),
+        reference: `DS-${n}`,
+        category: serviceCategories.find((c) => c.id === req.categoryId)?.name ?? 'Autre service',
+      };
+      serviceRequestsByKey.set(req.idempotencyKey, receipt);
+      return receipt;
     }),
 
   getService: (id) =>

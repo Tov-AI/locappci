@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { config } from '@/config';
 import { getRememberedOrder, rememberOrder } from '@/data/orders';
 
-import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type ServiceQuery, type Universe } from '@/api';
+import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type EventPublish, type JobPublish, type ListingQuery, type ListingUniverse, type PropertyPublish, type ServiceQuery, type ServiceRequestSend, type Universe } from '@/api';
 
 /**
  * Query keys: one name per kind of data, so the cache knows what to refresh.
@@ -23,6 +23,11 @@ export const keys = {
   serviceCategories: ['serviceCategories'] as const,
   services: (query: Omit<ServiceQuery, 'page'>) => ['services', query] as const,
   service: (id: string) => ['service', id] as const,
+  listingCategories: (universe: ListingUniverse) => ['listingCategories', universe] as const,
+  listings: (query: Omit<ListingQuery, 'page'>) => ['listings', query] as const,
+  listing: (id: string) => ['listing', id] as const,
+  myPublications: ['myPublications'] as const,
+  jobRights: ['jobRights'] as const,
 };
 
 const DAY = 24 * 60 * 60_000;
@@ -64,6 +69,46 @@ export const useServices = (query: Omit<ServiceQuery, 'page'>) =>
 
 export const useService = (id: string) =>
   useQuery({ queryKey: keys.service(id), queryFn: () => api.getService(id) });
+
+/** Immobilier, Emploi, Annonces (gateway 0.17.0). */
+export const useListingCategories = (universe: ListingUniverse) =>
+  useQuery({ queryKey: keys.listingCategories(universe), queryFn: () => api.listListingCategories(universe), staleTime: 60 * 60_000 });
+
+export const useListings = (query: Omit<ListingQuery, 'page'>) =>
+  useInfiniteQuery({
+    queryKey: keys.listings(query),
+    queryFn: ({ pageParam }) => api.listListings({ ...query, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+  });
+
+export const useListing = (id: string) =>
+  useQuery({ queryKey: keys.listing(id), queryFn: () => api.getListing(id) });
+
+/** Publier depuis l'appli (gateway 0.18.0). Signed in only. */
+export const useMyPublications = (enabled: boolean) =>
+  useQuery({ queryKey: keys.myPublications, queryFn: () => api.listMyPublications(), enabled, staleTime: 0 });
+
+export const useJobRights = (enabled: boolean) =>
+  useQuery({ queryKey: keys.jobRights, queryFn: () => api.getJobRights(), enabled, staleTime: 0 });
+
+export const usePublish = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      p: { universe: 'immobilier'; body: PropertyPublish } | { universe: 'annonces'; body: EventPublish } | { universe: 'emploi'; body: JobPublish },
+    ) => (p.universe === 'immobilier' ? api.publishProperty(p.body) : p.universe === 'annonces' ? api.publishEvent(p.body) : api.publishJob(p.body)),
+    networkMode: 'online',
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: keys.myPublications });
+      client.invalidateQueries({ queryKey: keys.jobRights });
+    },
+  });
+};
+
+/** « Demander un service ». Safe to retry: the idempotency key prevents duplicates. */
+export const useSendServiceRequest = () =>
+  useMutation({ mutationFn: (r: ServiceRequestSend) => api.sendServiceRequest(r), networkMode: 'online' });
 
 export const useProduct = (id: string) =>
   useQuery({ queryKey: keys.product(id), queryFn: () => api.getProduct(id) });

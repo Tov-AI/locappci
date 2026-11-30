@@ -249,7 +249,7 @@ final class Locappci_Seller_Products {
 	}
 
 	/** Base64 photos → media library attachments of the product. @return int[] ids, or [] if one is unreadable. */
-	private static function save_photos(array $photos, int $product_id): array {
+	public static function save_photos(array $photos, int $product_id): array {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$ids = [];
 		foreach ($photos as $i => $b64) {

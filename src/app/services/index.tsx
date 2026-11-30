@@ -97,11 +97,27 @@ export default function ServicesScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          items.length > 0 ? (
-            <AppText variant="meta" color={colors.text.muted}>
-              {`${total} service${total > 1 ? 's' : ''}`}
-            </AppText>
-          ) : undefined
+          <View style={styles.listHeader}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Demander un service. Décrivez votre besoin, les prestataires vous contactent."
+              onPress={() => router.push('/demande-service')}
+              style={({ pressed }) => [styles.ask, pressed && styles.pressed]}>
+              <Feather name="edit-3" size={20} color={colors.brand.greenText} />
+              <View style={styles.flex}>
+                <AppText variant="secondaryStrong">Demander un service</AppText>
+                <AppText variant="meta" color={colors.text.body}>
+                  Décrivez votre besoin, les prestataires vous contactent.
+                </AppText>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.brand.greenText} />
+            </Pressable>
+            {items.length > 0 ? (
+              <AppText variant="meta" color={colors.text.muted}>
+                {`${total} service${total > 1 ? 's' : ''}`}
+              </AppText>
+            ) : null}
+          </View>
         }
         renderItem={({ item }) => (
           <ServiceRow item={item} onPress={() => router.push({ pathname: '/services/[id]', params: { id: item.id } })} />
@@ -189,5 +205,16 @@ const styles = StyleSheet.create({
   chips: { paddingHorizontal: space.gutter, gap: space.sm },
   content: { padding: space.gutter, paddingBottom: space.xxl * 2, gap: 10 },
   list: { gap: 10 },
+  flex: { flex: 1 },
+  listHeader: { gap: space.md, marginBottom: space.xs },
+  ask: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.brand.greenTint,
+  },
+  pressed: { opacity: 0.85 },
   more: { paddingVertical: space.lg },
 });

@@ -1,4 +1,4 @@
-import type { ApiErrorBody, LocappciApi, ProductQuery, ServiceQuery } from '@/api/contract';
+import type { ApiErrorBody, ListingQuery, LocappciApi, ProductQuery, ServiceQuery } from '@/api/contract';
 import { ApiError, networkError } from '@/api/errors';
 import { getSessionToken, sessionExpired } from '@/api/token';
 
@@ -91,6 +91,25 @@ export function createHttpApi(baseUrl: string): LocappciApi {
         page_size: query.pageSize,
       }),
     getService: (id) => get(`/v1/services/${encodeURIComponent(id)}`),
+    listListingCategories: (universe) => get('/v1/listing-categories', { universe }),
+    listListings: (query: ListingQuery) =>
+      get('/v1/listings', {
+        universe: query.universe,
+        category: query.categoryId,
+        city: query.cityId,
+        search: query.search,
+        page: query.page,
+        page_size: query.pageSize,
+      }),
+    getListing: (id) => get(`/v1/listings/${encodeURIComponent(id)}`),
+    publishProperty: (p) => request('POST', '/v1/publish/immobilier', undefined, p, true),
+    publishEvent: (p) => request('POST', '/v1/publish/annonces', undefined, p, true),
+    publishJob: (p) => request('POST', '/v1/publish/emploi', undefined, p, true),
+    getJobRights: () => request('GET', '/v1/publish/emploi/rights', undefined, undefined, true),
+    submitPublicationReference: (orderId, reference) =>
+      request('POST', `/v1/publish/payments/${encodeURIComponent(orderId)}/payment-reference`, undefined, { reference }, true),
+    listMyPublications: () => request('GET', '/v1/publish/mine', undefined, undefined, true),
+    sendServiceRequest: (req) => request('POST', '/v1/service-requests', undefined, req, true),
     getShop: (id) => get(`/v1/shops/${encodeURIComponent(id)}`),
     checkStock: (productId, shownPrice) =>
       get(`/v1/products/${encodeURIComponent(productId)}/stock`, { shown_price: shownPrice }),

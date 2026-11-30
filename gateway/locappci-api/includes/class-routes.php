@@ -48,6 +48,16 @@ final class Locappci_Routes {
 		register_rest_route(self::NS, '/manager/articles/(?P<id>\d+)', ['methods' => 'POST', 'callback' => ['Locappci_Manager', 'article'], 'permission_callback' => $public]);
 		register_rest_route(self::NS, '/services', ['methods' => 'GET', 'callback' => ['Locappci_Services', 'list'], 'permission_callback' => $public]);
 		register_rest_route(self::NS, '/services/(?P<id>\d+)', ['methods' => 'GET', 'callback' => ['Locappci_Services', 'get'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/service-requests', ['methods' => 'POST', 'callback' => ['Locappci_Service_Requests', 'send'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/listings', ['methods' => 'GET', 'callback' => ['Locappci_Listings', 'list'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/listings/(?P<id>\d+)', ['methods' => 'GET', 'callback' => ['Locappci_Listings', 'get'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/listing-categories', ['methods' => 'GET', 'callback' => ['Locappci_Listings', 'categories'], 'permission_callback' => $public]);
+		foreach (['immobilier', 'annonces', 'emploi'] as $u) {
+			register_rest_route(self::NS, '/publish/' . $u, ['methods' => 'POST', 'callback' => ['Locappci_Publish', $u], 'permission_callback' => $public]);
+		}
+		register_rest_route(self::NS, '/publish/emploi/rights', ['methods' => 'GET', 'callback' => ['Locappci_Publish', 'job_rights_route'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/publish/payments/(?P<id>\d+)/payment-reference', ['methods' => 'POST', 'callback' => ['Locappci_Publish', 'payment_reference'], 'permission_callback' => $public]);
+		register_rest_route(self::NS, '/publish/mine', ['methods' => 'GET', 'callback' => ['Locappci_Publish', 'mine'], 'permission_callback' => $public]);
 		register_rest_route(self::NS, '/service-categories', ['methods' => 'GET', 'callback' => ['Locappci_Services', 'categories'], 'permission_callback' => $public]);
 		register_rest_route(self::NS, '/rental-requests', ['methods' => 'POST', 'callback' => ['Locappci_Rental_Requests', 'send'], 'permission_callback' => $public]);
 
@@ -84,6 +94,9 @@ final class Locappci_Routes {
 				'reports'     => true,
 				'sellers'     => true,
 				'services'    => true,
+				'serviceRequests' => true,
+				'listings'    => Locappci_Listings::universes(),
+				'publish'     => true,
 				'contacts'    => Locappci_Marketplace::contact_fee() > 0 && Locappci_Orders::transfer_to() !== null,
 				'orders'      => Locappci_Orders::transfer_to() !== null, // false until the transfer number is set (section 5)
 				'jwt'         => defined('SIMPLE_JWT_LOGIN_PLUGIN_PATH') || class_exists('SimpleJWTLogin\\Modules\\SimpleJWTLoginSettings'),
