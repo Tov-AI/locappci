@@ -1,4 +1,4 @@
-import type { Category, City, Product, Shop } from '@/api/contract';
+import type { Category, City, Product, Shop, Service, ServiceCategory } from '@/api/contract';
 
 /**
  * Sample data for development only. Names, shops, prices and numbers are invented
@@ -121,5 +121,91 @@ export const products: Product[] = [
     description: 'Moteur électrique, roues de transport.',
     images: [], categoryId: 'chantier', shopId: 'marcory-loc', cityId: 'marcory', webUrl: web('betonniere-160'), updatedAt: at,
     pricePerDay: 12000, deposit: 40000, minDays: 1, maxDays: 30, condition: 'Bon état', delivery: null,
+  },
+];
+
+/** Sample Services (gateway 0.15.0): same shape as the site's locappci_service records. */
+export const serviceCategories: ServiceCategory[] = [
+  { id: 'plomberie', name: 'Plomberie', count: 2 },
+  { id: 'electricite', name: 'Électricité', count: 1 },
+  { id: 'nettoyage', name: 'Nettoyage', count: 1 },
+];
+
+export const services: Service[] = [
+  {
+    id: 's1',
+    name: 'Plombier professionnel',
+    coverUrl: null,
+    images: [],
+    categoryId: 'plomberie',
+    categoryName: 'Plomberie',
+    categories: ['Plomberie'],
+    cityId: 'cocody',
+    place: 'Cocody, Riviera 2',
+    priceText: 'Prix à discuter',
+    providerName: 'Kouassi Plomberie',
+    providerLogoUrl: null,
+    description: 'Réparation de fuites, installation de sanitaires et de chauffe-eau. Intervention rapide.',
+    zone: 'Abidjan et environs',
+    availability: 'Lundi au samedi, 7 h – 19 h',
+    webUrl: 'https://locappci.fr/service/plombier-professionnel/',
+    updatedAt: '2026-11-20T10:00:00Z',
+  },
+  {
+    id: 's2',
+    name: 'Débouchage de canalisations',
+    coverUrl: null,
+    images: [],
+    categoryId: 'plomberie',
+    categoryName: 'Plomberie',
+    categories: ['Plomberie'],
+    cityId: 'yopougon',
+    place: 'Yopougon',
+    priceText: 'À partir de 10 000 FCFA',
+    providerName: 'Yop Services',
+    providerLogoUrl: null,
+    description: 'Débouchage d’éviers, de douches et de fosses. Devis gratuit.',
+    zone: 'Yopougon, Abobo',
+    availability: '7j/7',
+    webUrl: 'https://locappci.fr/service/debouchage/',
+    updatedAt: '2026-11-18T10:00:00Z',
+  },
+  {
+    id: 's3',
+    name: 'Électricien bâtiment',
+    coverUrl: null,
+    images: [],
+    categoryId: 'electricite',
+    categoryName: 'Électricité',
+    categories: ['Électricité', 'Bâtiment & Travaux'],
+    cityId: '',
+    place: 'San-Pedro',
+    priceText: null,
+    providerName: 'Prestataire LOCAPPCI',
+    providerLogoUrl: null,
+    description: 'Installation et dépannage électrique pour maisons et commerces.',
+    zone: null,
+    availability: null,
+    webUrl: 'https://locappci.fr/service/electricien/',
+    updatedAt: '2026-11-15T10:00:00Z',
+  },
+  {
+    id: 's4',
+    name: 'Nettoyage de bureaux',
+    coverUrl: null,
+    images: [],
+    categoryId: 'nettoyage',
+    categoryName: 'Nettoyage',
+    categories: ['Nettoyage'],
+    cityId: 'marcory',
+    place: 'Marcory',
+    priceText: 'Sur devis',
+    providerName: 'Clean Pro CI',
+    providerLogoUrl: null,
+    description: 'Nettoyage régulier ou ponctuel de bureaux et de commerces.',
+    zone: 'Abidjan Sud',
+    availability: 'Du lundi au vendredi',
+    webUrl: 'https://locappci.fr/service/nettoyage-bureaux/',
+    updatedAt: '2026-11-10T10:00:00Z',
   },
 ];

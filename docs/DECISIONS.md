@@ -117,3 +117,4 @@ One line per decision, newest first. Why we chose it matters more than what.
 | 2026-10-24 | Brand colours measured from the logo: navy #002366, orange #F86200, green #00A032 | No official colour codes yet |
 | 2026-10-24 | Feather icons from `@expo/vector-icons` | Bundled with Expo Go, consistent stroke style |
 | 2026-10-24 | Build v1 against mock data first | Client access and plugin answers are pending; the API contract keeps the switch to real data small |
+| 30 Nov 2026 | Services universe in the app (gateway 0.15.0), read-only first: list, categories, detail. « Contacter via LOCAPPCI » (WhatsApp) instead of showing the prestataire's contact | The site sells service contacts with wallet credit (500 FCFA, 7 days). Until the client says how this works in the app, contacts stay hidden and requests go through LOCAPPCI |

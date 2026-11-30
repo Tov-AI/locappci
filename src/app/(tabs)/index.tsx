@@ -19,7 +19,7 @@ import { useCities, useProducts, waitingForNetwork } from '@/data/queries';
 import { colors, radius, size, space } from '@/theme';
 import { formatTime } from '@/utils/format';
 
-const COMING_SOON = ['Services', 'Immobilier', 'Emploi', '+ 4 univers'];
+const COMING_SOON = ['Immobilier', 'Emploi', '+ 4 univers'];
 
 /**
  * With an odd number of products, the last card would stretch across the whole row.
@@ -67,6 +67,7 @@ export default function AccueilScreen() {
 
   const header = (
     <View style={styles.listHeader}>
+      <View style={styles.universeBlock}>
       <View style={styles.universes}>
         <UniverseCard
           title="Vente"
@@ -82,6 +83,15 @@ export default function AccueilScreen() {
           variant="orange"
           onPress={() => openUniverse('location')}
         />
+      </View>
+      <UniverseCard
+        title="Services"
+        subtitle="Plombiers, électriciens, nettoyage et autres prestataires"
+        icon="tool"
+        variant="green"
+        wide
+        onPress={() => router.push('/services')}
+      />
       </View>
 
       <View style={styles.soon}>
@@ -243,12 +253,43 @@ export default function AccueilScreen() {
 type UniverseCardProps = {
   title: string;
   subtitle: string;
-  icon: 'shopping-bag' | 'briefcase';
-  variant: 'navy' | 'orange';
+  icon: 'shopping-bag' | 'briefcase' | 'tool';
+  variant: 'navy' | 'orange' | 'green';
+  /** Full width, icon beside the texts (Services, under Vente and Location). */
+  wide?: boolean;
   onPress: () => void;
 };
 
-function UniverseCard({ title, subtitle, icon, variant, onPress }: UniverseCardProps) {
+const TILE = {
+  navy: { bg: colors.brand.navy, iconBg: colors.brand.onNavyTile, icon: colors.text.inverse, title: colors.text.inverse, sub: colors.brand.onNavyMuted },
+  orange: { bg: colors.brand.orangeTint, iconBg: colors.surface.card, icon: colors.brand.orangeText, title: colors.text.primary, sub: colors.brand.orangeTextDark },
+  green: { bg: colors.brand.greenTint, iconBg: colors.surface.card, icon: colors.brand.greenText, title: colors.text.primary, sub: colors.brand.greenDark },
+};
+
+function UniverseCard({ title, subtitle, icon, variant, wide = false, onPress }: UniverseCardProps) {
+  const t = TILE[variant];
+  if (wide) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title}. ${subtitle}`}
+        onPress={onPress}
+        style={({ pressed }) => [styles.wide, { backgroundColor: t.bg }, pressed && styles.universePressed]}>
+        <View style={[styles.universeIcon, { backgroundColor: t.iconBg }]}>
+          <Feather name={icon} size={22} color={t.icon} />
+        </View>
+        <View style={styles.wideTexts}>
+          <AppText variant="cardTitle" color={t.title}>
+            {title}
+          </AppText>
+          <AppText variant="meta" color={t.sub}>
+            {subtitle}
+          </AppText>
+        </View>
+        <Feather name="chevron-right" size={20} color={t.icon} />
+      </Pressable>
+    );
+  }
   const navy = variant === 'navy';
   return (
     <Pressable
@@ -307,6 +348,9 @@ const styles = StyleSheet.create({
   universes: { flexDirection: 'row', gap: space.md },
   universe: { flex: 1, padding: space.lg, borderRadius: radius.xl, gap: 10, minHeight: size.touch },
   universePressed: { opacity: 0.9 },
+  universeBlock: { gap: space.md },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.xl, minHeight: size.touch },
+  wideTexts: { flex: 1, gap: 2 },
   universeIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   soon: { gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

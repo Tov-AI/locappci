@@ -1,4 +1,6 @@
 import type {
+  Service,
+  ServiceSummary,
   Account,
   ContactUnlock,
   SellerApplication,
@@ -19,7 +21,7 @@ import { onlineManager } from '@tanstack/react-query';
 
 import { ApiError, networkError } from '@/api/errors';
 import { getSessionToken } from '@/api/token';
-import { categories, cities, products, shops } from '@/api/mock/data';
+import { categories, cities, products, serviceCategories, services, shops } from '@/api/mock/data';
 import { today } from '@/utils/dates';
 import { normalizePhone, PHONE_HELP } from '@/utils/phone';
 
@@ -102,7 +104,47 @@ function filterProducts(q: ProductQuery): ProductSummary[] {
   return list;
 }
 
+const toServiceSummary = (s: Service): ServiceSummary => ({
+  id: s.id,
+  name: s.name,
+  coverUrl: s.coverUrl,
+  categoryId: s.categoryId,
+  categoryName: s.categoryName,
+  cityId: s.cityId,
+  place: s.place,
+  priceText: s.priceText,
+  providerName: s.providerName,
+});
+
 export const mockApi: LocappciApi = {
+  listServiceCategories: () => respond(() => serviceCategories),
+
+  listServices: (query) =>
+    respond(() => {
+      const term = query.search ? normalise(query.search.trim()) : '';
+      let all = services
+        .filter((s) => !query.categoryId || s.categoryId === query.categoryId)
+        .filter((s) => !term || normalise(`${s.name} ${s.description}`).includes(term));
+      if (query.cityId) all = [...all].sort((a, b) => Number(b.cityId === query.cityId) - Number(a.cityId === query.cityId));
+      const page = query.page ?? 1;
+      const pageSize = query.pageSize ?? 20;
+      const start = (page - 1) * pageSize;
+      return {
+        items: all.slice(start, start + pageSize).map(toServiceSummary),
+        page,
+        pageSize,
+        total: all.length,
+        hasMore: start + pageSize < all.length,
+      };
+    }),
+
+  getService: (id) =>
+    respond(() => {
+      const s = services.find((x) => x.id === id);
+      if (!s) throw new ApiError('not_found', "Ce service n'est plus disponible.");
+      return s;
+    }),
+
   listCities: () => respond(() => cities),
 
   listCategories: (universe) => respond(() => categories.filter((c) => !universe || c.universe === universe)),

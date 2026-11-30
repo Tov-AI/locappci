@@ -161,3 +161,19 @@ Only for the accounts named in Outils → LOCAPPCI API, section 11 (user meta `_
 | POST | `/v1/manager/sellers/{id}` | `{ decision, reason? }`: same as section 9 |
 | GET | `/v1/manager/sellers/{id}/photo` | `{ base64, mime }` until the decision |
 | POST | `/v1/manager/articles/{id}` | `{ decision, reason? }`: same as section 10 |
+
+## Services (gateway 0.15.0)
+
+Read-only. Reads the website's own Services records (snippet « CPT Services officiel CORE V2 »): content type `locappci_service`, categories `locappci_service_cat`, fields `_locappci_service_city|zone|price|availability`. Not WooCommerce, not WCFM.
+
+| Method | Path | Query parameters | Returns |
+| --- | --- | --- | --- |
+| GET | `/v1/service-categories` | — | `ServiceCategory[]`: categories with at least one service shown, with `count`, alphabetical |
+| GET | `/v1/services` | `category` (slug), `search`, `city` (services in this commune first), `page`, `page_size` (≤ 50) | `Page<ServiceSummary>`, newest first |
+| GET | `/v1/services/{id}` | — | `Service` (`404 not_found` when not shown) |
+
+- Shown = what the site's catalogue « Nos services » shows: `post_status = publish` (« Valider » in the admin). Services marked « Suspendu » (`_locappci_service_status = paused`) are left out too.
+- `priceText`, `place`, `zone`, `availability` are the prestataire's own text. `cityId` is the commune matched from `place`, or `''`.
+- Provider = the post author's display name; logo = user meta `_locappci_prestataire_logo_id`.
+- **Contacts are never returned** (`_locappci_service_phone|whatsapp|email`): on the site they are unlocked with wallet credit (500 FCFA, 7 days, snippet « Contact crédit fiche service »). In the app, « Contacter via LOCAPPCI » opens the LOCAPPCI WhatsApp until the client decides how unlocking works in the app.
+- If the site's snippet is switched off, the plugin registers hidden copies of the type and categories so the endpoints still answer (empty).
