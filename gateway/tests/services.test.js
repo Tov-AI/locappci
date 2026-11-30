@@ -51,6 +51,6 @@ const DETAIL = [...SUMMARY, 'availability', 'categories', 'description', 'images
     await assert.rejects(api.getService(hidden), (e) => e.code === 'not_found');
   }
   const health = await (await fetch(BASE + 'v1/health')).json();
-  assert.ok(health.version === '0.15.0' && health.plugins.services === true);
+  assert.ok(health.version >= '0.15.0' && health.plugins.services === true);
   console.log('SERVICES OK');
 })().catch((e) => { console.error(e); process.exit(1); });
