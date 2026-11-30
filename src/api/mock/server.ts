@@ -104,6 +104,8 @@ function filterProducts(q: ProductQuery): ProductSummary[] {
   return list;
 }
 
+const serviceRequestsByKey = new Map<string, { id: string; reference: string; category: string }>();
+
 const toServiceSummary = (s: Service): ServiceSummary => ({
   id: s.id,
   name: s.name,
@@ -136,6 +138,23 @@ export const mockApi: LocappciApi = {
         total: all.length,
         hasMore: start + pageSize < all.length,
       };
+    }),
+
+  sendServiceRequest: (req) =>
+    respond(() => {
+      if (!getSessionToken()) throw new ApiError('unauthorized', 'Connectez-vous pour envoyer votre demande aux prestataires.');
+      const done = serviceRequestsByKey.get(req.idempotencyKey);
+      if (done) return done;
+      if (req.title.trim().length < 3) throw new ApiError('validation', 'Indiquez en quelques mots le service recherché.');
+      if (req.description.trim().length < 10) throw new ApiError('validation', 'Décrivez votre besoin en quelques phrases (lieu, délai, détails).');
+      const n = 900 + serviceRequestsByKey.size;
+      const receipt = {
+        id: String(n),
+        reference: `DS-${n}`,
+        category: serviceCategories.find((c) => c.id === req.categoryId)?.name ?? 'Autre service',
+      };
+      serviceRequestsByKey.set(req.idempotencyKey, receipt);
+      return receipt;
     }),
 
   getService: (id) =>

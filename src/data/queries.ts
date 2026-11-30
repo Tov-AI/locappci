@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { config } from '@/config';
 import { getRememberedOrder, rememberOrder } from '@/data/orders';
 
-import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type ServiceQuery, type Universe } from '@/api';
+import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type ServiceQuery, type ServiceRequestSend, type Universe } from '@/api';
 
 /**
  * Query keys: one name per kind of data, so the cache knows what to refresh.
@@ -64,6 +64,10 @@ export const useServices = (query: Omit<ServiceQuery, 'page'>) =>
 
 export const useService = (id: string) =>
   useQuery({ queryKey: keys.service(id), queryFn: () => api.getService(id) });
+
+/** « Demander un service ». Safe to retry: the idempotency key prevents duplicates. */
+export const useSendServiceRequest = () =>
+  useMutation({ mutationFn: (r: ServiceRequestSend) => api.sendServiceRequest(r), networkMode: 'online' });
 
 export const useProduct = (id: string) =>
   useQuery({ queryKey: keys.product(id), queryFn: () => api.getProduct(id) });

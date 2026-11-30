@@ -91,6 +91,7 @@ export function createHttpApi(baseUrl: string): LocappciApi {
         page_size: query.pageSize,
       }),
     getService: (id) => get(`/v1/services/${encodeURIComponent(id)}`),
+    sendServiceRequest: (req) => request('POST', '/v1/service-requests', undefined, req, true),
     getShop: (id) => get(`/v1/shops/${encodeURIComponent(id)}`),
     checkStock: (productId, shownPrice) =>
       get(`/v1/products/${encodeURIComponent(productId)}/stock`, { shown_price: shownPrice }),

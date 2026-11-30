@@ -507,6 +507,32 @@ export type ServiceQuery = {
   pageSize?: number;
 };
 
+export type ServiceUrgency = 'Normal' | 'Urgent' | 'Très urgent' | 'À planifier';
+
+/** « Demander un service » (gateway 0.16.0): same fields as the website's form. Signed in only. */
+export type ServiceRequestSend = {
+  /** Same request sent again (double tap, lost connection) → same receipt, nothing created twice. */
+  idempotencyKey: string;
+  /** What is needed, in a few words: « Réparer une fuite d'eau ». 3–120 characters. */
+  title: string;
+  /** A ServiceCategory id; omitted → « Autre service ». */
+  categoryId?: string;
+  /** Town or commune, as the person writes it. */
+  city: string;
+  /** Free text: « 10 000 FCFA », « à discuter ». */
+  budget?: string;
+  urgency: ServiceUrgency;
+  /** Digits only, international format. */
+  phone: string;
+  whatsapp?: string;
+  /** 10–2 000 characters. */
+  description: string;
+  /** The service page the request was sent from, if any. */
+  serviceId?: string;
+};
+
+export type ServiceRequestReceipt = { id: string; reference: string; category: string };
+
 /** Everything the app can ask the gateway for. More endpoints arrive with later features. */
 export interface LocappciApi {
   listCities(): Promise<City[]>;
@@ -517,6 +543,8 @@ export interface LocappciApi {
   listServiceCategories(): Promise<ServiceCategory[]>;
   listServices(query: ServiceQuery): Promise<Page<ServiceSummary>>;
   getService(id: string): Promise<Service>;
+  /** Signed in only. */
+  sendServiceRequest(request: ServiceRequestSend): Promise<ServiceRequestReceipt>;
   checkStock(productId: string, shownPrice: Fcfa): Promise<StockCheck>;
   reportProduct(productId: string, report: ProductReport): Promise<void>;
   getConfig(): Promise<AppConfig>;
