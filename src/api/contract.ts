@@ -580,6 +580,95 @@ export type ListingQuery = {
   pageSize?: number;
 };
 
+// ---------------------------------------------------------------- Publier depuis l'appli (gateway 0.18.0)
+
+export type PropertyType = 'Appartement' | 'Maison' | 'Terrain' | 'Bureau' | 'Magasin' | 'Immeuble' | 'Villa' | 'Studio' | 'Autre';
+export type JobContract = 'CDI' | 'CDD' | 'Stage' | 'Freelance' | 'Intérim' | 'Temps partiel' | 'Autre';
+
+/** Phone numbers: digits only, international format. Photos: base64 JPEG/PNG, 5 MB each at most. */
+export type PropertyPublish = {
+  idempotencyKey: string;
+  title: string;
+  propertyType: PropertyType;
+  transaction: 'à vendre' | 'à louer';
+  /** As written: « 85 000 000 », « 150 000 / mois ». */
+  price: string;
+  city: string;
+  surface?: string;
+  rooms?: string;
+  description: string;
+  phone: string;
+  whatsapp?: string;
+  /** 1 to 5. */
+  photos: string[];
+};
+
+export type EventPublish = {
+  idempotencyKey: string;
+  title: string;
+  /** « Concert », « Salon », « Formation »… */
+  type: string;
+  categoryId?: string;
+  city: string;
+  location?: string;
+  /** YYYY-MM-DD */
+  eventDate?: string;
+  eventTime?: string;
+  organizer?: string;
+  price?: string;
+  description: string;
+  phone: string;
+  whatsapp?: string;
+  /** 0 to 5. */
+  photos?: string[];
+};
+
+export type JobPublish = {
+  idempotencyKey: string;
+  title: string;
+  company: string;
+  city: string;
+  contract: JobContract;
+  category?: string;
+  salary?: string;
+  /** YYYY-MM-DD */
+  deadline?: string;
+  experience?: string;
+  education?: string;
+  description: string;
+  profile?: string;
+  howToApply?: string;
+  phone: string;
+  whatsapp?: string;
+  /** Used only when the publication must be paid (no recruiter pass, no credit). */
+  paymentMethod: 'wave' | 'orange_money';
+};
+
+/** What publishing a job offer costs this account (the site's own rules). */
+export type JobRights = { recruiter: boolean; credits: number; price: Fcfa; transferAvailable: boolean };
+
+/**
+ * pending: waiting for the team's validation · published · refused
+ * awaiting_payment / payment_check: a job offer waiting for its 500 FCFA transfer / for the team to check it
+ */
+export type PublicationStatus = 'pending' | 'published' | 'refused' | 'awaiting_payment' | 'payment_check';
+
+export type MyPublication = {
+  id: string;
+  universe: ListingUniverse;
+  title: string;
+  status: PublicationStatus;
+  createdAt: IsoDateTime;
+  payment: {
+    orderId: string;
+    number: string;
+    total: Fcfa;
+    paymentMethod: PaymentMethod;
+    transferTo: { number: string; name: string } | null;
+    reference: string | null;
+  } | null;
+};
+
 /** Everything the app can ask the gateway for. More endpoints arrive with later features. */
 export interface LocappciApi {
   listCities(): Promise<City[]>;
@@ -593,6 +682,13 @@ export interface LocappciApi {
   listListingCategories(universe: ListingUniverse): Promise<ListingCategory[]>;
   listListings(query: ListingQuery): Promise<Page<ListingSummary>>;
   getListing(id: string): Promise<Listing>;
+  /** Signed in only (the four below). */
+  publishProperty(p: PropertyPublish): Promise<MyPublication>;
+  publishEvent(p: EventPublish): Promise<MyPublication>;
+  publishJob(p: JobPublish): Promise<MyPublication>;
+  getJobRights(): Promise<JobRights>;
+  submitPublicationReference(orderId: string, reference: string): Promise<MyPublication>;
+  listMyPublications(): Promise<MyPublication[]>;
   /** Signed in only. */
   sendServiceRequest(request: ServiceRequestSend): Promise<ServiceRequestReceipt>;
   checkStock(productId: string, shownPrice: Fcfa): Promise<StockCheck>;

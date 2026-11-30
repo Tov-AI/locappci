@@ -330,6 +330,9 @@ final class Locappci_Listings {
 			$add('Pays', self::first($id, self::JOB['country']));
 			$add('Salaire', self::money(self::first($id, self::JOB['salary'])));
 			$add('Date limite', self::day(self::first($id, self::JOB['deadline'])));
+			$add('Catégorie', self::first($id, ['locappci_categorie_emploi']));
+			$add('Expérience', self::first($id, ['locappci_experience']));
+			$add('Niveau d’études', self::first($id, ['locappci_niveau_etude']));
 			$add('Profil recherché', self::first($id, self::JOB['profile']));
 		} else {
 			$add('Type', self::first($id, ['_locappci_annonce_type']));
