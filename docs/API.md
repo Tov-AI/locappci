@@ -187,3 +187,22 @@ Read-only. Reads the website's own Services records (snippet « CPT Services off
 - Writes the website's own record (snippet « Formulaire demande service officiel »): `loc_service_request`, published, author = the customer, title « Demande service - <title> », `_locappci_request_status = pending`, `_locappci_user_id|user_name|user_email|service_category` (the category **name**, « Autre service » when none)`|city|budget|urgency|phone|whatsapp|description`. App extras: `_locappci_from_app`, `_locappci_service_id`.
 - E-mails the site's admin address, like the website. Same key within a day → same receipt. 5 requests an hour per customer (`429`).
 - `urgency`: `Normal` | `Urgent` | `Très urgent` | `À planifier` (anything else → `Normal`).
+
+## Immobilier, Emploi, Annonces (gateway 0.17.0)
+
+Read-only, one shape for the three (`ListingSummary` / `Listing`), so the app has one list and one detail screen.
+
+| Method | Path | Query parameters | Returns |
+| --- | --- | --- | --- |
+| GET | `/v1/listings` | `universe` = `immobilier` \| `emploi` \| `annonces` (required), `category`, `search`, `city` (commune first), `page`, `page_size` | `Page<ListingSummary>`, newest first |
+| GET | `/v1/listings/{id}` | — | `Listing` (`404` when not published) |
+| GET | `/v1/listing-categories` | `universe` | `ListingCategory[]` with counts |
+
+| Universe | Site records | badge · subtitle · priceText | Facts |
+| --- | --- | --- | --- |
+| immobilier | `bien_immobilier`, `type_bien_immo` | `_locappci_bien_transaction` · `_bien_type` · `_bien_price` | the 4 fields + any other `_locappci_bien_*` field (contacts excepted) |
+| emploi | `offre_emploi` (or the other names the site's job page accepts) | contract · company · salary | company, contract, city, country, salary, deadline, profile (the site's own key order: `locappci_entreprise`, `entreprise`, `company`, `_company_name`…) |
+| annonces | `locappci_annonce`, `locappci_annonce_cat` | `_locappci_annonce_type` · date « à » time (or organiser) · price | type, date, time, city, place, organiser, price |
+
+- Published only. Phone, WhatsApp and e-mail fields are never returned. Numeric prices become « 85 000 000 FCFA »; text prices are kept as typed. Dates `YYYY-MM-DD` become `DD/MM/YYYY`, as on the site.
+- In the app: « Contacter via LOCAPPCI » (« Postuler via LOCAPPCI » for jobs) opens the LOCAPPCI WhatsApp with the listing's name and link.

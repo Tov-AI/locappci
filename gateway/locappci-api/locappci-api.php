@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LOCAPPCI API
  * Description:       Passerelle entre l'appli mobile LOCAPPCI et le site (WooCommerce, WCFM, location). Lecture seule, sauf les comptes clients et les demandes de location envoyées aux loueurs.
- * Version:           0.16.0
+ * Version:           0.17.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            LOCAPPCI
@@ -37,6 +37,8 @@
  * 0.15.0: Services universe, read-only: GET /v1/services (+ /{id}) and /v1/service-categories, from the site's
  *         own locappci_service records (published, not « Suspendu »). Prestataire contacts are never returned.
  * 0.16.0: « Demander un service »: POST /v1/service-requests writes the site's own loc_service_request records.
+ * 0.17.0: Immobilier, Emploi, Annonces, read-only: GET /v1/listings?universe=… (+ /{id}) and /v1/listing-categories,
+ *         from the site's own records (published only, contacts never returned).
  * Next: Wave / Orange Money hand-off and push notifications (waiting on the client).
  */
 
@@ -44,7 +46,7 @@ if (!defined('ABSPATH')) {
 	exit; // Never run outside WordPress.
 }
 
-define('LOCAPPCI_API_VERSION', '0.16.0');
+define('LOCAPPCI_API_VERSION', '0.17.0');
 define('LOCAPPCI_API_DIR', __DIR__);
 
 require_once __DIR__ . '/includes/class-errors.php';
@@ -61,12 +63,14 @@ require_once __DIR__ . '/includes/class-seller-products.php';
 require_once __DIR__ . '/includes/class-manager.php';
 require_once __DIR__ . '/includes/class-services.php';
 require_once __DIR__ . '/includes/class-service-requests.php';
+require_once __DIR__ . '/includes/class-listings.php';
 require_once __DIR__ . '/includes/class-routes.php';
 require_once __DIR__ . '/includes/class-admin.php';
 
 add_action('rest_api_init', ['Locappci_Routes', 'register']);
 add_action('init', ['Locappci_Services', 'register_fallback'], 99);
 add_action('init', ['Locappci_Service_Requests', 'register_fallback'], 99);
+add_action('init', ['Locappci_Listings', 'register_fallback'], 99);
 add_action('admin_menu', ['Locappci_Admin', 'menu']);
 add_action('admin_post_locappci_id_photo', ['Locappci_Sellers', 'stream_photo']);
 add_action('admin_post_locappci_seller_decision', ['Locappci_Sellers', 'decide']);

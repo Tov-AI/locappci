@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { ProductSummary, Universe } from '@/api';
+import type { ListingUniverse, ProductSummary, Universe } from '@/api';
 import { AppText } from '@/components/AppText';
 import { Chip } from '@/components/Chip';
 import { CityPickerSheet } from '@/components/CityPickerSheet';
@@ -18,8 +18,9 @@ import { useOnline } from '@/data/online';
 import { useCities, useProducts, waitingForNetwork } from '@/data/queries';
 import { colors, radius, size, space } from '@/theme';
 import { formatTime } from '@/utils/format';
+import { LISTING_UNIVERSES } from '@/utils/listingUniverses';
 
-const COMING_SOON = ['Immobilier', 'Emploi', '+ 4 univers'];
+const COMING_SOON = ['Musique', 'Podcasts'];
 
 /**
  * With an odd number of products, the last card would stretch across the whole row.
@@ -92,6 +93,26 @@ export default function AccueilScreen() {
         wide
         onPress={() => router.push('/services')}
       />
+      <View style={styles.universes}>
+        {(Object.keys(LISTING_UNIVERSES) as ListingUniverse[]).map((key) => {
+          const u = LISTING_UNIVERSES[key];
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityLabel={`${u.title}. ${u.subtitle}`}
+              onPress={() => router.push({ pathname: '/univers/[universe]', params: { universe: key } })}
+              style={({ pressed }) => [styles.small, { backgroundColor: u.tint }, pressed && styles.universePressed]}>
+              <View style={[styles.universeIcon, { backgroundColor: colors.surface.card }]}>
+                <Feather name={u.icon} size={20} color={u.ink} />
+              </View>
+              <AppText variant="secondaryStrong" numberOfLines={1}>
+                {u.title}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
       </View>
 
       <View style={styles.soon}>
@@ -349,6 +370,7 @@ const styles = StyleSheet.create({
   universe: { flex: 1, padding: space.lg, borderRadius: radius.xl, gap: 10, minHeight: size.touch },
   universePressed: { opacity: 0.9 },
   universeBlock: { gap: space.md },
+  small: { flex: 1, padding: space.md, borderRadius: radius.xl, gap: space.sm, minHeight: size.touch },
   wide: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.xl, minHeight: size.touch },
   wideTexts: { flex: 1, gap: 2 },
   universeIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

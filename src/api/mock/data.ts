@@ -1,4 +1,4 @@
-import type { Category, City, Product, Shop, Service, ServiceCategory } from '@/api/contract';
+import type { Category, City, Listing, Product, Shop, Service, ServiceCategory } from '@/api/contract';
 
 /**
  * Sample data for development only. Names, shops, prices and numbers are invented
@@ -207,5 +207,41 @@ export const services: Service[] = [
     availability: 'Du lundi au vendredi',
     webUrl: 'https://locappci.fr/service/nettoyage-bureaux/',
     updatedAt: '2026-11-10T10:00:00Z',
+  },
+];
+
+/** Sample Immobilier, Emploi and Annonces (gateway 0.17.0). */
+export const listings: Listing[] = [
+  {
+    id: 'l1', universe: 'immobilier', name: 'Villa 4 pièces Riviera', coverUrl: null, images: [],
+    categoryId: 'villa', categories: ['Villa'], cityId: 'cocody', place: 'Cocody',
+    badge: 'À vendre', subtitle: 'Villa', priceText: '85 000 000 FCFA',
+    description: 'Villa avec jardin, 4 chambres, garage. Quartier calme.',
+    facts: [{ label: 'Transaction', value: 'À vendre' }, { label: 'Type de bien', value: 'Villa' }, { label: 'Surface', value: '250 m²' }],
+    webUrl: 'https://locappci.fr/', updatedAt: '2026-11-20T10:00:00Z',
+  },
+  {
+    id: 'l2', universe: 'immobilier', name: 'Studio meublé', coverUrl: null, images: [],
+    categoryId: 'studio', categories: ['Studio'], cityId: 'marcory', place: 'Marcory',
+    badge: 'À louer', subtitle: 'Studio', priceText: '150 000 FCFA / mois',
+    description: 'Studio meublé, climatisé, proche du boulevard.',
+    facts: [{ label: 'Transaction', value: 'À louer' }, { label: 'Type de bien', value: 'Studio' }],
+    webUrl: 'https://locappci.fr/', updatedAt: '2026-11-18T10:00:00Z',
+  },
+  {
+    id: 'l3', universe: 'emploi', name: 'Commercial terrain', coverUrl: null, images: [],
+    categoryId: null, categories: [], cityId: 'plateau', place: 'Plateau',
+    badge: 'CDI', subtitle: 'Ivoire Distribution', priceText: '250 000 FCFA',
+    description: 'Prospection et suivi de clients à Abidjan. Permis moto souhaité.',
+    facts: [{ label: 'Entreprise', value: 'Ivoire Distribution' }, { label: 'Type de contrat', value: 'CDI' }, { label: 'Date limite', value: '20/12/2026' }],
+    webUrl: 'https://locappci.fr/', updatedAt: '2026-11-19T10:00:00Z',
+  },
+  {
+    id: 'l4', universe: 'annonces', name: 'Concert de Noël', coverUrl: null, images: [],
+    categoryId: 'evenements', categories: ['Événements'], cityId: 'treichville', place: 'Treichville',
+    badge: 'Concert', subtitle: '24/12/2026 à 20h', priceText: '5 000 FCFA',
+    description: 'Grand concert de Noël au Palais de la Culture.',
+    facts: [{ label: 'Date', value: '24/12/2026' }, { label: 'Lieu', value: 'Palais de la Culture' }, { label: 'Organisateur', value: 'LOCAPPCI Events' }],
+    webUrl: 'https://locappci.fr/', updatedAt: '2026-11-21T10:00:00Z',
   },
 ];
