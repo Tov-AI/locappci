@@ -59,3 +59,5 @@ Owner's dashboard (0.14.0): after `reset.sh`, the three options, `orders.test.js
 After `reset.sh` and the server: `wp eval-file services-seed.php` (prints the ids), then
 `SERVICE_IDS='<json>' node services.test.js` → `SERVICES OK`. Checks: published only, « Suspendu » left out, categories with
 counts, search, commune first, pages, plain-text description, and that no prestataire contact appears in any answer.
+
+`SERVICE_IDS='<json>' node service-requests.test.js` → `SERVICE REQUESTS OK` (0.16.0: signed in only, checks, idempotency, the record written exactly like the site's form).

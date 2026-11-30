@@ -214,7 +214,9 @@ on mock data. Each PR description (#2 to #16) lists exactly what was tested.
    To check on the live site: that each order shows in the right seller's WCFM dashboard.
 7g. ✅ **Services, read-only (0.15.0, PR `feature/34-services`):** Accueil → Services → list (search, categories, commune first) →
    détail. Reads the site's `locappci_service` records. Contact: « Contacter via LOCAPPCI » (WhatsApp) for now.
-   Next: « Demander un service » (the site's `loc_service_request`) and contact unlock, once the client answers.
+   Next: contact unlock, once the client answers.
+7h. ✅ **Demander un service (0.16.0, PR `feature/35-demande-service`):** Services → « Demander un service » (or « Demander ce
+   service » on a service page) → form like the site's → `loc_service_request` record + e-mail to the admin. Signed in only.
 7f. ✅ **Owner's dashboard (0.14.0, PR `feature/33-tableau-de-bord`):** Compte → Tableau de bord for the accounts named in section 11:
    figures (7/30 days), payments to check, seller requests (with ID photo), articles, reports, Valider/Refuser.
 7e. ✅ **Mes articles (0.13.0, PR `feature/32-articles-vendeur`):** validated sellers add/change sale articles with photos;

@@ -177,3 +177,13 @@ Read-only. Reads the website's own Services records (snippet « CPT Services off
 - Provider = the post author's display name; logo = user meta `_locappci_prestataire_logo_id`.
 - **Contacts are never returned** (`_locappci_service_phone|whatsapp|email`): on the site they are unlocked with wallet credit (500 FCFA, 7 days, snippet « Contact crédit fiche service »). In the app, « Contacter via LOCAPPCI » opens the LOCAPPCI WhatsApp until the client decides how unlocking works in the app.
 - If the site's snippet is switched off, the plugin registers hidden copies of the type and categories so the endpoints still answer (empty).
+
+## Demander un service (gateway 0.16.0)
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/v1/service-requests` | signed in · `ServiceRequestSend`: `{ idempotencyKey, title, categoryId?, city, budget?, urgency, phone, whatsapp?, description, serviceId? }` | `201 ServiceRequestReceipt`: `{ id, reference: "DS-<id>", category }` |
+
+- Writes the website's own record (snippet « Formulaire demande service officiel »): `loc_service_request`, published, author = the customer, title « Demande service - <title> », `_locappci_request_status = pending`, `_locappci_user_id|user_name|user_email|service_category` (the category **name**, « Autre service » when none)`|city|budget|urgency|phone|whatsapp|description`. App extras: `_locappci_from_app`, `_locappci_service_id`.
+- E-mails the site's admin address, like the website. Same key within a day → same receipt. 5 requests an hour per customer (`429`).
+- `urgency`: `Normal` | `Urgent` | `Très urgent` | `À planifier` (anything else → `Normal`).

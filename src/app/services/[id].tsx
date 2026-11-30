@@ -1,7 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Linking, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError, type Service } from '@/api';
@@ -19,7 +19,7 @@ import { PhotoCarousel, photoHeight } from '@/components/PhotoCarousel';
 import { Screen } from '@/components/Screen';
 import { SectionCard } from '@/components/SectionCard';
 import { Skeleton } from '@/components/Skeleton';
-import { showToast } from '@/components/Toast';
+import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { useOnline } from '@/data/online';
 import { useLocappciWhatsapp, useService, waitingForNetwork } from '@/data/queries';
 import { colors, space } from '@/theme';
@@ -82,6 +82,7 @@ export default function ServiceScreen() {
 
 function ServiceDetail({ service: s, savedAt, onBack }: { service: Service; savedAt: number; onBack: () => void }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const online = useOnline();
   const whatsapp = useLocappciWhatsapp();
   const price = s.priceText ?? 'Prix à discuter';
@@ -92,16 +93,12 @@ function ServiceDetail({ service: s, savedAt, onBack }: { service: Service; save
     });
   };
 
-  // Prestataire contacts are paid on the site: for now the request goes to LOCAPPCI, who passes it on.
-  const contact = () => {
-    if (!whatsapp) return;
-    const message =
-      `Bonjour LOCAPPCI, je suis intéressé(e) par le service « ${s.name} » (${s.providerName})` +
-      `${s.place ? ` à ${s.place}` : ''}. Pouvez-vous me mettre en contact ?\n${s.webUrl}`;
-    Linking.openURL(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`).catch(() =>
-      showToast("Impossible d'ouvrir WhatsApp sur ce téléphone."),
-    );
-  };
+  // Prestataire contacts are paid on the site: the request goes to the prestataires (or LOCAPPCI on WhatsApp).
+  const request = () =>
+    router.push({
+      pathname: '/demande-service',
+      params: { serviceId: s.id, categoryId: s.categoryId ?? '', title: s.name },
+    });
 
   return (
     <View style={[styles.fill, { paddingTop: insets.top }]}>
@@ -145,16 +142,24 @@ function ServiceDetail({ service: s, savedAt, onBack }: { service: Service; save
           <InfoBlock
             icon="shield"
             title="Avant de faire appel au prestataire"
-            text="Demandez un devis avant les travaux et ne payez jamais tout d’avance. LOCAPPCI vous met en contact avec le prestataire."
+            text="Demandez un devis avant les travaux et ne payez jamais tout d’avance. Envoyez votre demande : le prestataire vous contacte."
           />
         </View>
       </ScrollView>
 
-      {whatsapp ? (
-        <BottomActionBar>
-          <Button label="Contacter via LOCAPPCI" icon="message-circle" onPress={contact} style={styles.flex} />
-        </BottomActionBar>
-      ) : null}
+      <BottomActionBar>
+        {whatsapp ? (
+          <WhatsAppButton
+            number={whatsapp}
+            name="LOCAPPCI"
+            message={
+              `Bonjour LOCAPPCI, je suis intéressé(e) par le service « ${s.name} » (${s.providerName})` +
+              `${s.place ? ` à ${s.place}` : ''}. Pouvez-vous me mettre en contact ?\n${s.webUrl}`
+            }
+          />
+        ) : null}
+        <Button label="Demander ce service" onPress={request} style={styles.flex} />
+      </BottomActionBar>
     </View>
   );
 }
