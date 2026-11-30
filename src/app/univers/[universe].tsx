@@ -59,6 +59,18 @@ export default function UniversScreen() {
           <AppText variant="headerTitle" accessibilityRole="header">
             {u.title}
           </AppText>
+          <View style={styles.flex} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Publier dans ${u.title}`}
+            hitSlop={8}
+            onPress={() => router.push({ pathname: '/publier/[universe]', params: { universe } })}
+            style={[styles.publish, { backgroundColor: u.tint }]}>
+            <Feather name="plus" size={16} color={u.ink} />
+            <AppText variant="metaStrong" color={u.ink}>
+              Publier
+            </AppText>
+          </Pressable>
         </View>
         <View style={styles.search}>
           <Feather name="search" size={18} color={colors.text.muted} />
@@ -194,5 +206,7 @@ const styles = StyleSheet.create({
   chips: { paddingHorizontal: space.gutter, gap: space.sm },
   content: { padding: space.gutter, paddingBottom: space.xxl * 2, gap: 10 },
   list: { gap: 10 },
+  flex: { flex: 1 },
+  publish: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, minHeight: 36, borderRadius: radius.pill },
   more: { paddingVertical: space.lg },
 });

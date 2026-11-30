@@ -206,3 +206,21 @@ Read-only, one shape for the three (`ListingSummary` / `Listing`), so the app ha
 
 - Published only. Phone, WhatsApp and e-mail fields are never returned. Numeric prices become « 85 000 000 FCFA »; text prices are kept as typed. Dates `YYYY-MM-DD` become `DD/MM/YYYY`, as on the site.
 - In the app: « Contacter via LOCAPPCI » (« Postuler via LOCAPPCI » for jobs) opens the LOCAPPCI WhatsApp with the listing's name and link.
+
+## Publier depuis l'appli (gateway 0.18.0)
+
+Signed in only. Same key within the same account → same publication (nothing created twice). 10 publications a day per account.
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/v1/publish/immobilier` | `PropertyPublish` (1–5 photos) | `201 MyPublication` (`pending`) |
+| POST | `/v1/publish/annonces` | `EventPublish` (0–5 photos) | `201 MyPublication` (`pending`) |
+| POST | `/v1/publish/emploi` | `JobPublish` | `201 MyPublication`: `published`, or `awaiting_payment` with `payment` |
+| GET | `/v1/publish/emploi/rights` | — | `JobRights` `{ recruiter, credits, price: 500, transferAvailable }` |
+| POST | `/v1/publish/payments/{orderId}/payment-reference` | `{ reference }` | `MyPublication` (`payment_check`) |
+| GET | `/v1/publish/mine` | — | `MyPublication[]`, newest first |
+
+- **Property:** `bien_immobilier`, `pending`, term in `type_bien_immo`, fields `_locappci_bien_type|transaction|price|city` (+ `_bien_surface`, `_bien_pieces`, `_bien_telephone`, `_bien_whatsapp`: the theme's own names for these are not in the snippets, to confirm). Photos: featured image (+ `_locappci_gallery_ids`).
+- **Event:** exactly the website's form: `locappci_annonce`, `pending`, `_locappci_annonce_*` fields, `_status_note` « En attente de validation admin ». The site's admin buttons validate it.
+- **Job:** the website's field names (`locappci_entreprise`, `locappci_type_contrat`…). Recruiter pass (`locappci_pe3_is_recruiter`) or a « Publication Standard » credit (`_locappci_standard_emploi_credits`) → published at once, one credit used with the site's own function. Otherwise: draft + WooCommerce order for product 10261 (« Publication Standard Emploi – 1 offre », 500 FCFA; a fee line if the product is missing), paid by transfer like app orders. Team sets the order « En cours » → the site grants the credit (its snippet, priority 20) → this plugin publishes the offer and uses that credit (priority 30).
+- The admin e-mail gets a message for each property or event to validate.

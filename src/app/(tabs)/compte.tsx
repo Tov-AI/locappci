@@ -124,6 +124,12 @@ export default function CompteScreen() {
           onPress={() => router.push('/demande-location')}
         />
         <ListRow
+          icon="edit-3"
+          label="Publier · Mes publications"
+          hint="Immobilier, événements, offres d’emploi"
+          onPress={() => router.push('/publier')}
+        />
+        <ListRow
           icon="heart"
           label="Favoris"
           right={favourites.size > 0 ? <Count value={favourites.size} /> : undefined}

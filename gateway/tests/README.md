@@ -65,3 +65,7 @@ counts, search, commune first, pages, plain-text description, and that no presta
 ## Immobilier, Emploi, Annonces (0.17.0)
 
 `wp eval-file listings-seed.php` (prints the ids), then `LISTING_IDS='<json>' node listings.test.js` → `LISTINGS OK`.
+
+## Publier (0.18.0)
+
+After the steps above (the test account comes from `service-requests.test.js`): `wp option update locappci_transfer_number 2250700000099`, then `node publish.test.js` → `PUBLISH OK` (property and event pending with the site's fields; job paid by transfer → published when the order is « En cours »; job with a credit → published, credit used).

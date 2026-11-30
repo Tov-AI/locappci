@@ -102,6 +102,13 @@ export function createHttpApi(baseUrl: string): LocappciApi {
         page_size: query.pageSize,
       }),
     getListing: (id) => get(`/v1/listings/${encodeURIComponent(id)}`),
+    publishProperty: (p) => request('POST', '/v1/publish/immobilier', undefined, p, true),
+    publishEvent: (p) => request('POST', '/v1/publish/annonces', undefined, p, true),
+    publishJob: (p) => request('POST', '/v1/publish/emploi', undefined, p, true),
+    getJobRights: () => request('GET', '/v1/publish/emploi/rights', undefined, undefined, true),
+    submitPublicationReference: (orderId, reference) =>
+      request('POST', `/v1/publish/payments/${encodeURIComponent(orderId)}/payment-reference`, undefined, { reference }, true),
+    listMyPublications: () => request('GET', '/v1/publish/mine', undefined, undefined, true),
     sendServiceRequest: (req) => request('POST', '/v1/service-requests', undefined, req, true),
     getShop: (id) => get(`/v1/shops/${encodeURIComponent(id)}`),
     checkStock: (productId, shownPrice) =>

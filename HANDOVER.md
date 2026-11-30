@@ -215,6 +215,10 @@ on mock data. Each PR description (#2 to #16) lists exactly what was tested.
 7g. ✅ **Services, read-only (0.15.0, PR `feature/34-services`):** Accueil → Services → list (search, categories, commune first) →
    détail. Reads the site's `locappci_service` records. Contact: « Contacter via LOCAPPCI » (WhatsApp) for now.
    Next: contact unlock, once the client answers.
+7j. ✅ **Publier (0.18.0, PR `feature/37-publier`):** Compte → « Publier · Mes publications », or « + Publier » on each list.
+   Property and event: checked by the team in wp-admin (« En attente » → publish). Job: pass / credit → online; else 500 FCFA
+   transfer, team sets the order « En cours » → online. To confirm on the live site: the theme's field names for a property's
+   surface, rooms and phone.
 7i. ✅ **Immobilier, Emploi, Annonces, read-only (0.17.0, PR `feature/36-univers`):** three tiles on Accueil → shared list
    (`/univers/[universe]`) → shared détail (`/fiche/[id]`) with « Contacter / Postuler via LOCAPPCI ». Next: publishing from the
    app (property requests, CV, job offers, events) and Musique / Podcasts once their site code is known.

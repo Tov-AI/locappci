@@ -1,5 +1,6 @@
 import type {
   Listing,
+  MyPublication,
   ListingSummary,
   Service,
   ServiceSummary,
@@ -106,6 +107,26 @@ function filterProducts(q: ProductQuery): ProductSummary[] {
   return list;
 }
 
+const myPublications: MyPublication[] = [];
+function mockPublish(universe: MyPublication['universe'], title: string, key: string, paid: boolean): MyPublication {
+  if (!getSessionToken()) throw new ApiError('unauthorized', 'Connectez-vous pour publier.');
+  const known = myPublications.find((p) => p.id === key);
+  if (known) return known;
+  const n = 7000 + myPublications.length;
+  const p: MyPublication = {
+    id: key,
+    universe,
+    title,
+    status: paid ? 'awaiting_payment' : 'pending',
+    createdAt: new Date().toISOString(),
+    payment: paid
+      ? { orderId: String(n), number: `LOC-${n}`, total: 500, paymentMethod: 'wave', transferTo: { number: '2250700000000', name: 'LOCAPPCI' }, reference: null }
+      : null,
+  };
+  myPublications.unshift(p);
+  return p;
+}
+
 const serviceRequestsByKey = new Map<string, { id: string; reference: string; category: string }>();
 
 const toListingSummary = (l: Listing): ListingSummary => ({
@@ -188,6 +209,20 @@ export const mockApi: LocappciApi = {
       if (!l) throw new ApiError('not_found', "Cette annonce n'est plus disponible.");
       return l;
     }),
+
+  publishProperty: (p) => respond(() => mockPublish('immobilier', p.title, p.idempotencyKey, false)),
+  publishEvent: (p) => respond(() => mockPublish('annonces', p.title, p.idempotencyKey, false)),
+  publishJob: (p) => respond(() => mockPublish('emploi', p.title, p.idempotencyKey, true)),
+  getJobRights: () => respond(() => ({ recruiter: false, credits: 0, price: 500, transferAvailable: true })),
+  submitPublicationReference: (orderId, reference) =>
+    respond(() => {
+      const p = myPublications.find((x) => x.payment?.orderId === orderId);
+      if (!p || !p.payment) throw new ApiError('not_found', 'Paiement introuvable.');
+      p.payment.reference = reference;
+      p.status = 'payment_check';
+      return p;
+    }),
+  listMyPublications: () => respond(() => [...myPublications]),
 
   sendServiceRequest: (req) =>
     respond(() => {
