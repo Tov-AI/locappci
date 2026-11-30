@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { config } from '@/config';
 import { getRememberedOrder, rememberOrder } from '@/data/orders';
 
-import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type Universe } from '@/api';
+import { api, type AccountRequest, type CartCheckLine, type LoginRequest, type Order, type Page, type ProductSummary, type OrderRequest, type ProductQuery, type ProductReport, type RentalRequestSend, type ServiceQuery, type Universe } from '@/api';
 
 /**
  * Query keys: one name per kind of data, so the cache knows what to refresh.
@@ -20,6 +20,9 @@ export const keys = {
   deliveryOptions: (shopIds: string[], cityId?: string) =>
     ['deliveryOptions', [...shopIds].sort(), cityId ?? 'none'] as const,
   order: (id: string) => ['order', id] as const,
+  serviceCategories: ['serviceCategories'] as const,
+  services: (query: Omit<ServiceQuery, 'page'>) => ['services', query] as const,
+  service: (id: string) => ['service', id] as const,
 };
 
 const DAY = 24 * 60 * 60_000;
@@ -46,6 +49,21 @@ export const useProducts = (query: Omit<ProductQuery, 'page'>) =>
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
   });
+
+/** Services universe (gateway 0.15.0). Categories change rarely: fresh for an hour. */
+export const useServiceCategories = () =>
+  useQuery({ queryKey: keys.serviceCategories, queryFn: () => api.listServiceCategories(), staleTime: 60 * 60_000 });
+
+export const useServices = (query: Omit<ServiceQuery, 'page'>) =>
+  useInfiniteQuery({
+    queryKey: keys.services(query),
+    queryFn: ({ pageParam }) => api.listServices({ ...query, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+  });
+
+export const useService = (id: string) =>
+  useQuery({ queryKey: keys.service(id), queryFn: () => api.getService(id) });
 
 export const useProduct = (id: string) =>
   useQuery({ queryKey: keys.product(id), queryFn: () => api.getProduct(id) });

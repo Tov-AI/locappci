@@ -460,6 +460,53 @@ export type ProductReport = {
   details?: string;
 };
 
+// ---------------------------------------------------------------- Services (gateway 0.15.0)
+
+/** A category of the site's Services universe (« Plomberie », « Électricité »…), with the number of services shown. */
+export type ServiceCategory = { id: string; name: string; count: number };
+
+/**
+ * A service offered by a prestataire, from the site's own Services records (not WooCommerce).
+ * Text fields are the prestataire's own words. Contacts are never sent: on the site they are paid.
+ */
+export type ServiceSummary = {
+  id: string;
+  name: string;
+  coverUrl: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  /** Known commune matched from `place`, or '' (e.g. San-Pedro, outside the commune list). */
+  cityId: string;
+  /** Town as typed by the prestataire, e.g. "Cocody, Riviera 2". */
+  place: string | null;
+  /** Free text: "Prix à discuter", "À partir de 10 000 FCFA". null = not stated. */
+  priceText: string | null;
+  providerName: string;
+};
+
+export type Service = ServiceSummary & {
+  description: string;
+  images: string[];
+  /** All its category names. */
+  categories: string[];
+  /** Zone d'intervention, e.g. "Abidjan et environs". */
+  zone: string | null;
+  /** Disponibilité, e.g. "Lundi au samedi". */
+  availability: string | null;
+  providerLogoUrl: string | null;
+  webUrl: string;
+  updatedAt: IsoDateTime;
+};
+
+export type ServiceQuery = {
+  categoryId?: string;
+  /** Services in this commune come first. */
+  cityId?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
 /** Everything the app can ask the gateway for. More endpoints arrive with later features. */
 export interface LocappciApi {
   listCities(): Promise<City[]>;
@@ -467,6 +514,9 @@ export interface LocappciApi {
   listProducts(query: ProductQuery): Promise<Page<ProductSummary>>;
   getProduct(id: string): Promise<Product>;
   getShop(id: string): Promise<Shop>;
+  listServiceCategories(): Promise<ServiceCategory[]>;
+  listServices(query: ServiceQuery): Promise<Page<ServiceSummary>>;
+  getService(id: string): Promise<Service>;
   checkStock(productId: string, shownPrice: Fcfa): Promise<StockCheck>;
   reportProduct(productId: string, report: ProductReport): Promise<void>;
   getConfig(): Promise<AppConfig>;

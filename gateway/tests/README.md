@@ -53,3 +53,9 @@ checking, hide, someone else's article refused).
 
 Owner's dashboard (0.14.0): after `reset.sh`, the three options, `orders.test.js` and `sellers.test.js 1`, run
 `wp user meta update <id of uk@example.com> _locappci_app_manager 1` then `node manager.test.js` → `MANAGER OK`.
+
+## Services (0.15.0)
+
+After `reset.sh` and the server: `wp eval-file services-seed.php` (prints the ids), then
+`SERVICE_IDS='<json>' node services.test.js` → `SERVICES OK`. Checks: published only, « Suspendu » left out, categories with
+counts, search, commune first, pages, plain-text description, and that no prestataire contact appears in any answer.

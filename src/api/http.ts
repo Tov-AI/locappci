@@ -1,4 +1,4 @@
-import type { ApiErrorBody, LocappciApi, ProductQuery } from '@/api/contract';
+import type { ApiErrorBody, LocappciApi, ProductQuery, ServiceQuery } from '@/api/contract';
 import { ApiError, networkError } from '@/api/errors';
 import { getSessionToken, sessionExpired } from '@/api/token';
 
@@ -81,6 +81,16 @@ export function createHttpApi(baseUrl: string): LocappciApi {
     listCategories: (universe) => get('/v1/categories', { universe }),
     listProducts: (query) => get('/v1/products', q(query)),
     getProduct: (id) => get(`/v1/products/${encodeURIComponent(id)}`),
+    listServiceCategories: () => get('/v1/service-categories'),
+    listServices: (query: ServiceQuery) =>
+      get('/v1/services', {
+        category: query.categoryId,
+        city: query.cityId,
+        search: query.search,
+        page: query.page,
+        page_size: query.pageSize,
+      }),
+    getService: (id) => get(`/v1/services/${encodeURIComponent(id)}`),
     getShop: (id) => get(`/v1/shops/${encodeURIComponent(id)}`),
     checkStock: (productId, shownPrice) =>
       get(`/v1/products/${encodeURIComponent(productId)}/stock`, { shown_price: shownPrice }),

@@ -212,6 +212,9 @@ on mock data. Each PR description (#2 to #16) lists exactly what was tested.
    `GET /v1/orders/{id}`, `POST /v1/orders/{id}/payment-reference` (0.7.0, PR `feature/25-commandes`). The team validates transfers in
    WooCommerce → Commandes (« En attente » → « En cours » → « Terminée »). **Set the transfer number first** (Outils → LOCAPPCI API, section 5).
    To check on the live site: that each order shows in the right seller's WCFM dashboard.
+7g. ✅ **Services, read-only (0.15.0, PR `feature/34-services`):** Accueil → Services → list (search, categories, commune first) →
+   détail. Reads the site's `locappci_service` records. Contact: « Contacter via LOCAPPCI » (WhatsApp) for now.
+   Next: « Demander un service » (the site's `loc_service_request`) and contact unlock, once the client answers.
 7f. ✅ **Owner's dashboard (0.14.0, PR `feature/33-tableau-de-bord`):** Compte → Tableau de bord for the accounts named in section 11:
    figures (7/30 days), payments to check, seller requests (with ID photo), articles, reports, Valider/Refuser.
 7e. ✅ **Mes articles (0.13.0, PR `feature/32-articles-vendeur`):** validated sellers add/change sale articles with photos;
@@ -250,7 +253,9 @@ Leo relays these to the client. Answers so far are at the bottom of `docs/FEATUR
 - ✅ **London shops** (e.g. Bazar Ivoire Market): they **do deliver to Côte d'Ivoire**, so they stay in the app.
 - ✅ **129 products without approval fields:** they **stay visible** (the 0.2.3 rule is confirmed).
 - **Services posted as products** (e.g. « Plombier professionnel », 0 FCFA): hidden from the app since 0.4.1. The
-  client wants services under their own section: that is the Services universe (`locappci_service`), not built yet.
+  Services universe (`locappci_service`) is in the app since 0.15.0 (read-only). **To ask:** in the app, are service
+  contacts unlocked with the site's wallet credit (500 FCFA / 7 days), with the app's paid contact (section 8), or free?
+  Can prestataires publish services from the app?
 - **Other universes** (Immobilier, Services, Emploi…): in v1 or later?
 - **Music / downloads** in the app?
 - **Seller tools** ("Ma boutique") in v1 or v1.1?
