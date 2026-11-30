@@ -215,6 +215,9 @@ on mock data. Each PR description (#2 to #16) lists exactly what was tested.
 7g. ✅ **Services, read-only (0.15.0, PR `feature/34-services`):** Accueil → Services → list (search, categories, commune first) →
    détail. Reads the site's `locappci_service` records. Contact: « Contacter via LOCAPPCI » (WhatsApp) for now.
    Next: contact unlock, once the client answers.
+7i. ✅ **Immobilier, Emploi, Annonces, read-only (0.17.0, PR `feature/36-univers`):** three tiles on Accueil → shared list
+   (`/univers/[universe]`) → shared détail (`/fiche/[id]`) with « Contacter / Postuler via LOCAPPCI ». Next: publishing from the
+   app (property requests, CV, job offers, events) and Musique / Podcasts once their site code is known.
 7h. ✅ **Demander un service (0.16.0, PR `feature/35-demande-service`):** Services → « Demander un service » (or « Demander ce
    service » on a service page) → form like the site's → `loc_service_request` record + e-mail to the admin. Signed in only.
 7f. ✅ **Owner's dashboard (0.14.0, PR `feature/33-tableau-de-bord`):** Compte → Tableau de bord for the accounts named in section 11:

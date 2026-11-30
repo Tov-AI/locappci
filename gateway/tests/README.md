@@ -61,3 +61,7 @@ After `reset.sh` and the server: `wp eval-file services-seed.php` (prints the id
 counts, search, commune first, pages, plain-text description, and that no prestataire contact appears in any answer.
 
 `SERVICE_IDS='<json>' node service-requests.test.js` → `SERVICE REQUESTS OK` (0.16.0: signed in only, checks, idempotency, the record written exactly like the site's form).
+
+## Immobilier, Emploi, Annonces (0.17.0)
+
+`wp eval-file listings-seed.php` (prints the ids), then `LISTING_IDS='<json>' node listings.test.js` → `LISTINGS OK`.

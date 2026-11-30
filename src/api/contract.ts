@@ -533,6 +533,53 @@ export type ServiceRequestSend = {
 
 export type ServiceRequestReceipt = { id: string; reference: string; category: string };
 
+// ---------------------------------------------------------------- Immobilier, Emploi, Annonces (gateway 0.17.0)
+
+/** Universes read from the site's own records, shown with one list and one detail screen. */
+export type ListingUniverse = 'immobilier' | 'emploi' | 'annonces';
+
+export type ListingCategory = { id: string; name: string; count: number };
+
+/**
+ * A property, a job offer or an event. Texts are the site's own words. Contacts are never sent.
+ * - immobilier: badge = transaction (« À vendre »), subtitle = type of property, priceText = price
+ * - emploi: badge = contract (« CDI »), subtitle = company, priceText = salary
+ * - annonces: badge = type (« Concert »), subtitle = date and time (or organiser), priceText = price
+ */
+export type ListingSummary = {
+  id: string;
+  universe: ListingUniverse;
+  name: string;
+  coverUrl: string | null;
+  categoryId: string | null;
+  /** Known commune matched from `place`, or ''. */
+  cityId: string;
+  place: string | null;
+  badge: string | null;
+  subtitle: string | null;
+  priceText: string | null;
+};
+
+export type Listing = ListingSummary & {
+  description: string;
+  images: string[];
+  categories: string[];
+  /** « En bref » lines, in display order: { label: 'Type de contrat', value: 'CDI' }. */
+  facts: { label: string; value: string }[];
+  webUrl: string;
+  updatedAt: IsoDateTime;
+};
+
+export type ListingQuery = {
+  universe: ListingUniverse;
+  categoryId?: string;
+  /** Listings in this commune come first. */
+  cityId?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
 /** Everything the app can ask the gateway for. More endpoints arrive with later features. */
 export interface LocappciApi {
   listCities(): Promise<City[]>;
@@ -543,6 +590,9 @@ export interface LocappciApi {
   listServiceCategories(): Promise<ServiceCategory[]>;
   listServices(query: ServiceQuery): Promise<Page<ServiceSummary>>;
   getService(id: string): Promise<Service>;
+  listListingCategories(universe: ListingUniverse): Promise<ListingCategory[]>;
+  listListings(query: ListingQuery): Promise<Page<ListingSummary>>;
+  getListing(id: string): Promise<Listing>;
   /** Signed in only. */
   sendServiceRequest(request: ServiceRequestSend): Promise<ServiceRequestReceipt>;
   checkStock(productId: string, shownPrice: Fcfa): Promise<StockCheck>;
